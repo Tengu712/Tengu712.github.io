@@ -242,6 +242,7 @@ index: false
 - Fate/Apocrypha
 - Fate/EXTRA Last Encore
 - Fate/Grand Order -終局特異点 冠位時間神殿ソロモン-
+- 不遇職【鑑定士】が実は最強だった
 - 武装少女マキャヴェリズム
 - プラスティック・メモリーズ
 - ブラック・ブレット
