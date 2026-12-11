@@ -3,28 +3,26 @@ name: publish
 on:
   push:
     branches:
-      - master
+      - main
   workflow_dispatch:
 
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/checkout@v4
+      - name: Setup Go
+        uses: actions/setup-go@v7
         with:
-          path: skdassoc.com
+          go-version-file: go.mod
 
-      - name: Setup Rust
-        uses: dtolnay/rust-toolchain@stable
-
-      - run: cargo run
+      - run: go run ./cmd/generator
 
       - name: Check
-        run: test $(( $(find pages public -type f | wc -l) + 3 )) -eq $(find dist -type f | wc -l)
+        run: test $(find pages public -type f | wc -l) -eq $(find dist -type f | wc -l)
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
@@ -36,7 +34,7 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/deploy-pages@v4
+      - uses: actions/deploy-pages@v5
         id: deployment

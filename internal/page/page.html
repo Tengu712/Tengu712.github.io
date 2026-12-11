@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ja">
+	<head>
+		{{- template "head"}}
+		<title>{{.Title}}: 自堕落と散文</title>
+		<style>
+			#back {
+				display: block;
+				margin: 3rem auto 2rem;
+				width: fit-content;
+			}
+		</style>
+	</head>
+	<body>
+		<main>
+			<h1>{{.Title}}</h1>
+			{{- with .Date}}
+			<time datetime="{{.}}">{{.}}</time>
+			{{- end}}
+			{{.Content}}
+		</main>
+		<a id="back" href="../">戻る</a>
+	</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ja">
+	<head>
+		{{- template "head"}}
+		<title>自堕落と散文</title>
+		<style>
+			body {
+				container-type: inline-size;
+			}
+			ul {
+				list-style: none;
+			}
+			#site-title {
+				font-size: calc(50cqi / 7);
+				text-align: center;
+			}
+			#articles {
+				margin-top: 1rem;
+			}
+			.date {
+				float: right;
+			}
+		</style>
+	</head>
+	<body>
+		<main>
+			<h1 id="site-title">自堕落と散文</h1>
+			<h2 id="pages">常設</h2>
+			<ul>
+				{{- range .Pages}}
+				<li><a href="{{.ID}}/">{{.Title}}</a></li>
+				{{- end}}
+			</ul>
+			<h2 id="articles">日記</h2>
+			<ul>
+				{{- range .Articles}}
+				<li><a href="{{.ID}}/">{{.Title}}</a><time class="date" datetime="{{.Date}}">{{.Date}}</time></li>
+				{{- end}}
+			</ul>
+		</main>
+	</body>
+</html>

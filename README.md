@@ -1,9 +1,11 @@
 # Tengu712.github.io
 
-まいほーむぺーじ。
+Install `mise` and run the following:
 
 ```sh
-cargo run
+# generate HTML files
+mise run generate
 
-miniserve --index index.html dist
+# preview them in a web browser
+mise run preview
 ```

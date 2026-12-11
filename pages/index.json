@@ -1,0 +1,15 @@
+{
+	"pages": [
+		{
+			"id": "watched-animes",
+			"title": "観たアニメ"
+		}
+	],
+	"articles": [
+		{
+			"id": "renewal",
+			"title": "新生",
+			"date": "2026-12-11"
+		}
+	]
+}

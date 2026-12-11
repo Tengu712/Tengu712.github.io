@@ -1,0 +1,17 @@
+[settings]
+minimum_release_age = "5d"
+
+[tools]
+go = "1.27.4"
+
+[tasks.fmt]
+run = "go fmt ./..."
+
+[tasks.generate]
+run = "go run ./cmd/generator"
+
+[tasks.lint]
+run = ["go vet ./...", "go fix -diff ./..."]
+
+[tasks.preview]
+run = "go run ./cmd/previewer"
