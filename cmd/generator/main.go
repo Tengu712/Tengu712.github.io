@@ -36,7 +36,7 @@ func run() error {
 
 	// 常設ページ生成
 	for _, v := range idx.Pages {
-		html, err := readMarkdownConvertToHTML(v.ID)
+		html, err := readContent(v.ID)
 		if err != nil {
 			return err
 		}
@@ -50,7 +50,7 @@ func run() error {
 
 	// 日記ページ生成
 	for _, v := range idx.Articles {
-		html, err := readMarkdownConvertToHTML(v.ID)
+		html, err := readContent(v.ID)
 		if err != nil {
 			return err
 		}
@@ -68,7 +68,12 @@ func run() error {
 	})
 }
 
-func readMarkdownConvertToHTML(id string) (template.HTML, error) {
+func readContent(id string) (template.HTML, error) {
+	if filepath.Ext(id) == ".html" {
+		src, err := os.ReadFile(filepath.Join("pages", id))
+		return template.HTML(src), err
+	}
+
 	src, err := os.ReadFile(filepath.Join("pages", id+".md"))
 	if err != nil {
 		return "", err

@@ -1,6 +1,10 @@
 {
 	"pages": [
 		{
+			"id": "dump.html",
+			"title": "はきだめ"
+		},
+		{
 			"id": "watched-animes",
 			"title": "観たアニメ"
 		}

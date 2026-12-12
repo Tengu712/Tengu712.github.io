@@ -1,0 +1,162 @@
+<style>
+	a {
+		text-decoration: none;
+	}
+	.post {
+		border-bottom: 1px solid #ccc;
+		padding: 32px 0;
+	}
+	.post-header {
+		display: flex;
+		gap: 8px;
+	}
+	.post-header time {
+		margin-left: auto;
+	}
+	.post-body {
+		overflow-wrap: anywhere;
+		white-space: pre-wrap;
+	}
+	.post-image {
+		display: block;
+		margin: 0 auto;
+		max-height: 800px;
+		object-fit: contain;
+		width: 90%;
+	}
+</style>
+<div id="posts"></div>
+<div id="sentinel"></div>
+<script>
+	const URL = "https://firestore.googleapis.com/v1/projects/dump-f0558/databases/(default)/documents:runQuery"
+	const LIMIT = 100
+
+	const posts = document.getElementById("posts")
+	const sentinel = document.getElementById("sentinel")
+
+	function pad(n) {
+		return String(n).padStart(2, "0")
+	}
+
+	function formatDate(s) {
+		// Temporalで書きてえよマジ頼むよSafari
+		const d = new Date(s.replace(/(\.\d{3})\d*/, "$1"))
+		const offset = -d.getTimezoneOffset()
+		const sign = offset < 0 ? "-" : "+"
+		const abs = Math.abs(offset)
+		return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}${sign}${pad(Math.floor(abs / 60))}:${pad(abs % 60)}`
+	}
+
+	function render(doc) {
+		const id   = doc.name.split("/").pop()
+		const body = doc.fields.body.stringValue
+		const date = doc.fields.date.timestampValue
+		const rpid = doc.fields.rpid?.stringValue
+		const riid = doc.fields.riid?.stringValue
+
+		const article_post = document.createElement("article")
+		article_post.id = id
+		article_post.className = "post"
+		posts.append(article_post)
+
+		const div_header = document.createElement("div")
+		div_header.className = "post-header"
+		article_post.append(div_header)
+
+		const a_id = document.createElement("a")
+		a_id.href = `#${id}`
+		a_id.textContent = id.slice(0, 8).toLowerCase()
+		div_header.append(a_id)
+
+		if (rpid) {
+			const span_arrow = document.createElement("span")
+			span_arrow.textContent = "→"
+			div_header.append(span_arrow)
+
+			const a_rpid = document.createElement("a")
+			a_rpid.href = `#${rpid}`
+			a_rpid.textContent = rpid.slice(0, 8).toLowerCase()
+			div_header.append(a_rpid)
+		}
+
+		const time_date = document.createElement("time")
+		time_date.dateTime = date
+		time_date.textContent = formatDate(date)
+		div_header.append(time_date)
+
+		const div_body = document.createElement("div")
+		div_body.className = "post-body"
+		div_body.textContent = body
+		article_post.append(div_body)
+
+		if (riid) {
+			const img_riid = document.createElement("img")
+			img_riid.className = "post-image"
+			img_riid.src = `https://file.skdassoc.com/${encodeURIComponent(riid)}`
+			article_post.append(img_riid)
+		}
+	}
+
+	async function load(cursor) {
+		const res = await fetch(URL, {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({
+				structuredQuery: {
+					from: [{ collectionId: "posts" }],
+					orderBy: [
+						{ field: { fieldPath: "date" }, direction: "DESCENDING" },
+						{ field: { fieldPath: "__name__" }, direction: "DESCENDING" },
+					],
+					limit: LIMIT,
+					...(cursor && { startAt: cursor }),
+				},
+			}),
+		})
+		if (!res.ok) throw new Error(`${res.status} ${await res.text()}`)
+
+		const json = await res.json()
+		const docs = json.flatMap((v) => v.document ?? [])
+
+		if (docs.length < LIMIT) return { docs, next: null }
+
+		return {
+			docs,
+			next: {
+				values: [
+					{ timestampValue: docs[docs.length - 1].fields.date.timestampValue },
+					{ referenceValue: docs[docs.length - 1].name },
+				],
+				before: false,
+			},
+		}
+	}
+
+	let loading = false
+	let cursor = null
+
+	const observer = new IntersectionObserver(async (v) => {
+		if (loading || !v[0].isIntersecting) return
+
+		loading = true
+
+		try {
+			const { docs, next } = await load(cursor)
+
+			docs.forEach(render)
+			if (next) {
+				observer.unobserve(sentinel)
+				observer.observe(sentinel)
+				cursor = next
+			} else {
+				observer.disconnect()
+			}
+		} catch (e) {
+			observer.disconnect()
+			sentinel.textContent = e.message
+		}
+
+		loading = false
+	})
+	observer.observe(sentinel)
+</script>
