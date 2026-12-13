@@ -1,9 +1,6 @@
 [settings]
 minimum_release_age = "5d"
 
-[tools]
-go = "1.27.4"
-
 [tasks.fmt]
 run = "go fmt ./..."
 
@@ -15,3 +12,6 @@ run = ["go vet ./...", "go fix -diff ./..."]
 
 [tasks.preview]
 run = "go run ./cmd/previewer"
+
+[tools]
+go = "latest"
