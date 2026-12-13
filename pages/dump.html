@@ -1,7 +1,4 @@
 <style>
-	a {
-		text-decoration: none;
-	}
 	.post {
 		border-bottom: 1px solid #ccc;
 		padding: 32px 0;
@@ -10,12 +7,18 @@
 		display: flex;
 		gap: 8px;
 	}
+	.post-header a {
+		text-decoration: none;
+	}
 	.post-header time {
 		margin-left: auto;
 	}
 	.post-body {
 		overflow-wrap: anywhere;
 		white-space: pre-wrap;
+	}
+	.post-body blockquote {
+		padding: 8px 0 8px 16px;
 	}
 	.post-image {
 		display: block;
@@ -45,6 +48,23 @@
 		const sign = offset < 0 ? "-" : "+"
 		const abs = Math.abs(offset)
 		return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}${sign}${pad(Math.floor(abs / 60))}:${pad(abs % 60)}`
+	}
+
+	function appendText(parent, text) {
+		const chunks = text.split(/(https:\/\/[\w\-.~:/?#[\]@!$&'()*+,;=%]+)|__(.+?)__/)
+		for (let i = 0; i < chunks.length; i += 3) {
+			parent.append(chunks[i])
+			if (chunks[i + 1]) {
+				const a_url = document.createElement("a")
+				a_url.href = chunks[i + 1]
+				a_url.textContent = chunks[i + 1]
+				parent.append(a_url)
+			} else if (chunks[i + 2]) {
+				const em_text = document.createElement("em")
+				em_text.textContent = chunks[i + 2]
+				parent.append(em_text)
+			}
+		}
 	}
 
 	function render(doc) {
@@ -90,8 +110,21 @@
 
 		const div_body = document.createElement("div")
 		div_body.className = "post-body"
-		div_body.textContent = body
 		article_post.append(div_body)
+
+		const lines = body.split("\n")
+		for (let i = 0; i < lines.length;) {
+			const is_quote = lines[i].startsWith("> ")
+			const group = []
+			while (i < lines.length && lines[i].startsWith("> ") === is_quote) group.push(lines[i++])
+			if (is_quote) {
+				const blockquote_quote = document.createElement("blockquote")
+				appendText(blockquote_quote, group.map((v) => v.slice(2)).join("\n"))
+				div_body.append(blockquote_quote)
+			} else {
+				appendText(div_body, group.join("\n"))
+			}
+		}
 
 		if (riid) {
 			const img_riid = document.createElement("img")
