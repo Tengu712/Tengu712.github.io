@@ -5,13 +5,13 @@
 			"title": "はきだめ"
 		},
 		{
-			"id": "watched-animes",
+			"id": "watched-animes.md",
 			"title": "観たアニメ"
 		}
 	],
 	"articles": [
 		{
-			"id": "renewal",
+			"id": "renewal.md",
 			"title": "新生",
 			"date": "2026-12-11"
 		}

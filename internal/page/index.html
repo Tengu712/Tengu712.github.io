@@ -28,13 +28,13 @@
 			<h2 id="pages">常設</h2>
 			<ul>
 				{{- range .Pages}}
-				<li><a href="{{.ID}}/">{{.Title}}</a></li>
+				<li><a href="{{.Path}}/">{{.Title}}</a></li>
 				{{- end}}
 			</ul>
 			<h2 id="articles">日記</h2>
 			<ul>
 				{{- range .Articles}}
-				<li><a href="{{.ID}}/">{{.Title}}</a><time class="date" datetime="{{.Date}}">{{.Date}}</time></li>
+				<li><a href="{{.Path}}/">{{.Title}}</a><time class="date" datetime="{{.Date}}">{{.Date}}</time></li>
 				{{- end}}
 			</ul>
 		</main>

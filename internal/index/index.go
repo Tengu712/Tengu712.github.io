@@ -4,6 +4,8 @@ package index
 import (
 	"encoding/json"
 	"os"
+	"path/filepath"
+	"strings"
 )
 
 type Index struct {
@@ -20,6 +22,14 @@ type Article struct {
 	ID    string `json:"id"`
 	Title string `json:"title"`
 	Date  string `json:"date"`
+}
+
+func (p Page) Path() string {
+	return strings.TrimSuffix(p.ID, filepath.Ext(p.ID))
+}
+
+func (a Article) Path() string {
+	return strings.TrimSuffix(a.ID, filepath.Ext(a.ID))
 }
 
 func Load(path string) (Index, error) {

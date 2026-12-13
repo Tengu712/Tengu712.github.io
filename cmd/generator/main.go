@@ -41,7 +41,7 @@ func run() error {
 			return err
 		}
 
-		if err := writeFile(filepath.Join("dist", v.ID, "index.html"), func(buf *bytes.Buffer) error {
+		if err := writeFile(filepath.Join("dist", v.Path(), "index.html"), func(buf *bytes.Buffer) error {
 			return page.Render(buf, v.Title, nil, html)
 		}); err != nil {
 			return err
@@ -55,7 +55,7 @@ func run() error {
 			return err
 		}
 
-		if err := writeFile(filepath.Join("dist", v.ID, "index.html"), func(buf *bytes.Buffer) error {
+		if err := writeFile(filepath.Join("dist", v.Path(), "index.html"), func(buf *bytes.Buffer) error {
 			return page.Render(buf, v.Title, &v.Date, html)
 		}); err != nil {
 			return err
@@ -69,14 +69,13 @@ func run() error {
 }
 
 func readContent(id string) (template.HTML, error) {
-	if filepath.Ext(id) == ".html" {
-		src, err := os.ReadFile(filepath.Join("pages", id))
-		return template.HTML(src), err
-	}
-
-	src, err := os.ReadFile(filepath.Join("pages", id+".md"))
+	src, err := os.ReadFile(filepath.Join("pages", id))
 	if err != nil {
 		return "", err
+	}
+
+	if filepath.Ext(id) == ".html" {
+		return template.HTML(src), nil
 	}
 
 	var content bytes.Buffer
