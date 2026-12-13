@@ -28,7 +28,7 @@
 <div id="posts"></div>
 <div id="sentinel"></div>
 <script>
-	const URL = "https://firestore.googleapis.com/v1/projects/dump-f0558/databases/(default)/documents:runQuery"
+	const DOCUMENTS = "https://firestore.googleapis.com/v1/projects/dump-f0558/databases/(default)/documents"
 	const LIMIT = 25
 
 	const posts = document.getElementById("posts")
@@ -76,6 +76,10 @@
 			const a_rpid = document.createElement("a")
 			a_rpid.href = `#${rpid}`
 			a_rpid.textContent = rpid.slice(0, 8).toLowerCase()
+			a_rpid.addEventListener("mouseenter", async () => {
+				const res = await fetch(`${DOCUMENTS}/posts/${rpid}`)
+				if (res.ok) a_rpid.title = (await res.json()).fields.body.stringValue
+			}, { once: true })
 			div_header.append(a_rpid)
 		}
 
@@ -98,7 +102,7 @@
 	}
 
 	async function load(cursor) {
-		const res = await fetch(URL, {
+		const res = await fetch(`${DOCUMENTS}:runQuery`, {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify({
