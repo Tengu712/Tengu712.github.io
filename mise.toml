@@ -14,4 +14,4 @@ run = ["go vet ./...", "go fix -diff ./..."]
 run = "go run ./cmd/previewer"
 
 [tools]
-go = "latest"
+go = "1.27.5"
