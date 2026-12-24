@@ -16,12 +16,14 @@ type Index struct {
 type Page struct {
 	ID    string `json:"id"`
 	Title string `json:"title"`
+	Math  bool   `json:"math"`
 }
 
 type Article struct {
 	ID    string `json:"id"`
 	Title string `json:"title"`
 	Date  string `json:"date"`
+	Math  bool   `json:"math"`
 }
 
 func (p Page) Path() string {

@@ -36,13 +36,13 @@ func run() error {
 
 	// 常設ページ生成
 	for _, v := range idx.Pages {
-		html, err := readContent(v.ID)
+		html, err := readContent(v.ID, v.Math)
 		if err != nil {
 			return err
 		}
 
 		if err := writeFile(filepath.Join("dist", v.Path(), "index.html"), func(buf *bytes.Buffer) error {
-			return page.Render(buf, v.Title, nil, html)
+			return page.Render(buf, v.Title, nil, v.Math, html)
 		}); err != nil {
 			return err
 		}
@@ -50,13 +50,13 @@ func run() error {
 
 	// 日記ページ生成
 	for _, v := range idx.Articles {
-		html, err := readContent(v.ID)
+		html, err := readContent(v.ID, v.Math)
 		if err != nil {
 			return err
 		}
 
 		if err := writeFile(filepath.Join("dist", v.Path(), "index.html"), func(buf *bytes.Buffer) error {
-			return page.Render(buf, v.Title, &v.Date, html)
+			return page.Render(buf, v.Title, &v.Date, v.Math, html)
 		}); err != nil {
 			return err
 		}
@@ -68,7 +68,7 @@ func run() error {
 	})
 }
 
-func readContent(id string) (template.HTML, error) {
+func readContent(id string, math bool) (template.HTML, error) {
 	src, err := os.ReadFile(filepath.Join("pages", id))
 	if err != nil {
 		return "", err
@@ -79,8 +79,8 @@ func readContent(id string) (template.HTML, error) {
 	}
 
 	var content bytes.Buffer
-	if err := markdown.Convert(&content, src); err != nil {
-		return "", err
+	if err := markdown.Convert(&content, src, math); err != nil {
+		return "", fmt.Errorf("%s: %w", id, err)
 	}
 
 	return template.HTML(content.String()), nil

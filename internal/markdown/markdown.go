@@ -12,8 +12,21 @@ import (
 var (
 	p = parser.New(parser.WithExtensions(highlighting.NewParser()))
 	r = html.New(html.WithExtensions(highlighting.NewHTMLRenderer()))
+
+	mathP = parser.New(parser.WithExtensions(highlighting.NewParser(), mathExtension{}))
+	mathR = html.New(html.WithExtensions(highlighting.NewHTMLRenderer(), mathExtension{}))
 )
 
-func Convert(w io.Writer, src []byte) error {
+func Convert(w io.Writer, src []byte, math bool) error {
+	if math {
+		ctx := parser.NewContext()
+		doc := mathP.Parse(src, parser.WithContext(ctx))
+		if err, ok := ctx.Get(mathErrorKey).(error); ok {
+			return err
+		}
+
+		return mathR.Render(w, src, doc)
+	}
+
 	return r.Render(w, src, p.Parse(src))
 }
