@@ -11,6 +11,12 @@
 	],
 	"articles": [
 		{
+			"id": "my-rust-module-design-rules.md",
+			"title": "My Rust Module Design Rules",
+			"date": "2026-12-25",
+			"math": true
+		},
+		{
 			"id": "renewal.md",
 			"title": "新生",
 			"date": "2026-12-11"
