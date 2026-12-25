@@ -21,21 +21,22 @@
 			margin-bottom: 0;
 		}
 		h2 {
+			border-bottom: solid 1px #e0e1e3;
 			font-size: 22px;
 			font-weight: 600;
 			margin: 0;
 			margin-bottom: -18px;
 			margin-top: 50px;
+			padding-bottom: 7px;
 		}
 		h3 {
-			font-size: 18.5px;
 			font-weight: 700;
 			margin: 0;
 			margin-bottom: -18px;
 			margin-top: 36px;
 		}
 		h2 + h3 {
-			margin-top: 54px;
+			margin-top: 50px;
 		}
 		p {
 			margin: 36px 0;
@@ -74,18 +75,19 @@
 		li p {
 			all: unset;
 		}
-		:not(pre) > code {
-			background-color: #f0f1f3;
+		:not(.code-block > pre) > code {
+			background-color: #f7f7f7;
 			border-radius: 6px;
 			font-size: 85%;
 			margin: 0;
 			padding: 3px 5px;
 			white-space: break-spaces;
 		}
-		pre {
+		.code-block > pre {
 			-moz-tab-size: 4;
 			border-radius: 5px;
 			box-sizing: border-box;
+			font-size: 85%;
 			margin: 16px 0;
 			min-width: 0;
 			overflow-wrap: break-word;

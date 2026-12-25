@@ -11,10 +11,10 @@ import (
 
 var (
 	p = parser.New(parser.WithExtensions(highlighting.NewParser()))
-	r = html.New(html.WithExtensions(highlighting.NewHTMLRenderer()))
+	r = html.New(html.WithExtensions(highlighting.NewHTMLRenderer(), codeBlockExtension{}))
 
 	mathP = parser.New(parser.WithExtensions(highlighting.NewParser(), mathExtension{}))
-	mathR = html.New(html.WithExtensions(highlighting.NewHTMLRenderer(), mathExtension{}))
+	mathR = html.New(html.WithExtensions(highlighting.NewHTMLRenderer(), codeBlockExtension{}, mathExtension{}))
 )
 
 func Convert(w io.Writer, src []byte, math bool) error {
